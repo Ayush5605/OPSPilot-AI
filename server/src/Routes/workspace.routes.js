@@ -5,6 +5,9 @@ import { requireRole } from "../Middlewares/role.middleware.js";
 import { validate } from "../Middlewares/validate.middleware.js";
 import * as v from "../Validators/workspace.validator.js";
 import * as c from "../Controllers/workspace.controller.js";
+import serviceRoutes from "./service.routes.js";
+import integrationKeyRoutes from "./integrationKey.routes.js";
+
 
 const router = Router();
 
@@ -22,6 +25,11 @@ router.get("/:workspaceId/members", workspaceAccess, c.members);
 router.post("/:workspaceId/members", workspaceAccess, requireRole("ADMIN"), validate(v.addMemberSchema), c.addMember);
 router.patch("/:workspaceId/members/:userId", workspaceAccess, requireRole("ADMIN"), validate(v.updateMemberRoleSchema), c.updateMemberRole);
 router.delete("/:workspaceId/members/:userId", workspaceAccess, c.removeMember); // self-leave allowed; service enforces rest
+
+
+router.use("/:workspaceId/services", workspaceAccess, serviceRoutes);
+router.use("/:workspaceId/integration-keys", workspaceAccess, integrationKeyRoutes);
+
 
 // Later steps mount here, all inheriting the isolation check:
 // router.use("/:workspaceId/services", workspaceAccess, serviceRoutes);  // Router({ mergeParams: true })

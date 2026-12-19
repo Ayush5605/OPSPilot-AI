@@ -13,6 +13,6 @@ const serviceSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-serviceSchema.index({ workspaceId: 1, name: 1 });
+serviceSchema.index({ workspaceId: 1, name: 1, environment: 1 }, { unique: true });
 
 export const Service = mongoose.model("Service", serviceSchema);
