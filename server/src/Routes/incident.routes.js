@@ -5,6 +5,17 @@ import * as v from "../Validators/incident.validator.js";
 import * as c from "../Controllers/incident.controller.js";
 import * as taskValidator from "../Validators/task.validators.js";
 import * as taskController from "../Controllers/task.controller.js";
+import rateLimit from "express-rate-limit";
+
+// Protects the Groq quota: 10 analyses per minute per user
+const analyzeLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => String(req.user._id),
+  message: { success: false, message: "Too many analysis requests, slow down", errors: [] },
+});
+
+router.post("/:incidentId/analyze", requireRole("ENGINEER"), analyzeLimiter, validate(v.incidentIdSchema), c.analyze);
 
 const router = Router({ mergeParams: true });
 

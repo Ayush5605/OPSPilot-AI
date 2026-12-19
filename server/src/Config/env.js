@@ -16,4 +16,7 @@ export const env = {
   groqModel: process.env.GROQ_MODEL,
   clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
   dedupWindowMinutes: Number(process.env.DEDUP_WINDOW_MINUTES) || 60,
+    aiAutoAnalyze: process.env.AI_AUTO_ANALYZE !== "false",
+  groqTimeoutMs: Number(process.env.GROQ_TIMEOUT_MS) || 25000,
+  aiDebugPrompt: process.env.AI_DEBUG_PROMPT === "true",
 };

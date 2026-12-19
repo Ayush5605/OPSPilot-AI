@@ -9,6 +9,9 @@ import { SCENARIOS } from "../utils/simulationScenarios.js";
 import { logEvent } from "./incidentEvent.service.js";
 import { syncServiceStatus } from "./serviceHealth.service.js";
 import { createNotifications, incidentRecipients } from "./notification.service.js";
+import { triggerAnalysisAsync } from "./ai.service.js";
+
+
 
 
 
@@ -110,6 +113,8 @@ if (isNewIncident) {
     message: `${service.name} (${service.environment})`,
     type: "INCIDENT_NEW",
   });
+  
+triggerAnalysisAsync(workspaceId, incident._id); // not awaited on purpose
 }
 
   // Later steps hook in here: notifications + Socket.IO (step 7/9), async AI analysis (step 8)

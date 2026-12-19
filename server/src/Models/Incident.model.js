@@ -20,11 +20,15 @@ const incidentSchema = new mongoose.Schema(
     assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null }, // null = system
 
+        aiStatus: { type: String, enum: ["NONE", "PENDING", "COMPLETED", "FAILED"], default: "NONE" },
+    aiRequestedAt: Date,
+    aiError: String,
     aiAnalysis: {
       summary: String,
       probableCauses: [String],
       recommendations: [String],
       confidence: Number,
+      suggestedSeverity: String, // advisory only, never overwrites `severity`
       model: String,
       generatedAt: Date,
     },

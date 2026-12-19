@@ -1,6 +1,15 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { sendResponse } from "../utils/ApiResponse.js";
 import * as svc from "../Services/incident.service.js";
+import { analyzeIncident } from "../Services/ai.service.js";
+
+export const analyze = asyncHandler(async (req, res) => {
+  const incident = await analyzeIncident(req.workspaceId, req.params.incidentId, req.user._id);
+  sendResponse(res, 200, "AI analysis completed", {
+    aiStatus: incident.aiStatus,
+    aiAnalysis: incident.aiAnalysis,
+  });
+});
 
 export const list = asyncHandler(async (req, res) => {
   const data = await svc.listIncidents(req.workspaceId, req.validated.query);
