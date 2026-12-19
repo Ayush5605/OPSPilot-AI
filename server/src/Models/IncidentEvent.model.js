@@ -15,4 +15,4 @@ const incidentEventSchema = new mongoose.Schema(
 
 incidentEventSchema.index({ workspaceId: 1, incidentId: 1, createdAt: 1 });
 
-export const IncidentEvent = mongoose.model("IncidentEvent", incidentEventSchema);
+export const  IncidentEvent = mongoose.model("IncidentEvent", incidentEventSchema);

@@ -8,6 +8,9 @@ import { buildFingerprint, normalizeText } from "../utils/fingerprint.js";
 import { SCENARIOS } from "../utils/simulationScenarios.js";
 import { logEvent } from "./incidentEvent.service.js";
 import { syncServiceStatus } from "./serviceHealth.service.js";
+import { createNotifications, incidentRecipients } from "./notification.service.js";
+
+
 
 export const resolveService = async (workspaceId, { service, environment }) => {
   const doc = await Service.findOne({
@@ -98,6 +101,16 @@ export const processAlert = async (workspaceId, service, input, { rawPayload } =
     metadata: { alertId: alert._id, source: input.source, severity: input.severity },
   });
   await syncServiceStatus(workspaceId, service._id);
+  // ...inside processAlert, after syncServiceStatus(...):
+if (isNewIncident) {
+  const recipients = await incidentRecipients(workspaceId, service);
+  await createNotifications(workspaceId, recipients, {
+    incidentId: incident._id,
+    title: `New ${incident.severity} incident: ${incident.title}`,
+    message: `${service.name} (${service.environment})`,
+    type: "INCIDENT_NEW",
+  });
+}
 
   // Later steps hook in here: notifications + Socket.IO (step 7/9), async AI analysis (step 8)
 
