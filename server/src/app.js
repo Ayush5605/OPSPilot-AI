@@ -8,6 +8,7 @@ import { env } from "./Config/env.js";
 import { notFound, errorHandler } from "./Middlewares/error.middleware.js";
 import authRoutes from "./Routes/auth.routes.js";
 import workspaceRoutes from "./Routes/workspace.routes.js";
+import integrationRoutes from "./Routes/integration.routes.js";
 
 const app = express();
 
@@ -15,7 +16,13 @@ app.use(helmet());
 app.use(cors({ origin: env.clientUrl, credentials: true }));
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
-if (env.nodeEnv !== "production") app.use(morgan("dev"));
+morgan.token("safe-url", (req) =>
+  req.originalUrl.replace(/(\/integrations\/alerts\/)[^/?]+/, "$1[redacted]")
+);
+if (env.nodeEnv !== "production") app.use(morgan(":method :safe-url :status :response-time ms"));
+
+// with the other mounts:
+app.use("/api/v1/integrations", integrationRoutes);
 app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 
 app.get("/health", (req, res) => res.json({ success: true, status: "ok" }));

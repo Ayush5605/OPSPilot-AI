@@ -7,6 +7,8 @@ import * as v from "../Validators/workspace.validator.js";
 import * as c from "../Controllers/workspace.controller.js";
 import serviceRoutes from "./service.routes.js";
 import integrationKeyRoutes from "./integrationKey.routes.js";
+import alertRoutes from "./alert.routes.js";
+import incidentRoutes from "./incident.routes.js";
 
 
 const router = Router();
@@ -29,6 +31,9 @@ router.delete("/:workspaceId/members/:userId", workspaceAccess, c.removeMember);
 
 router.use("/:workspaceId/services", workspaceAccess, serviceRoutes);
 router.use("/:workspaceId/integration-keys", workspaceAccess, integrationKeyRoutes);
+
+router.use("/:workspaceId/alerts", workspaceAccess, alertRoutes);
+router.use("/:workspaceId/incidents", workspaceAccess, incidentRoutes);
 
 
 // Later steps mount here, all inheriting the isolation check:

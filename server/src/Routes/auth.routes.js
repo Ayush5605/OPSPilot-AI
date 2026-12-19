@@ -2,7 +2,7 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { validate } from "../Middlewares/validate.middleware.js";
 import { authenticate } from "../Middlewares/auth.middleware.js";
-import { registerSchema, loginSchema } from "../Validators/auth.Validators.js";
+import { registerSchema, loginSchema } from "../Validators/auth.validators.js";
 import { register, login, me, logout } from "../Controllers/auth.controller.js";
 
 const router = Router();
