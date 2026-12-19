@@ -19,4 +19,10 @@ export const env = {
     aiAutoAnalyze: process.env.AI_AUTO_ANALYZE !== "false",
   groqTimeoutMs: Number(process.env.GROQ_TIMEOUT_MS) || 25000,
   aiDebugPrompt: process.env.AI_DEBUG_PROMPT === "true",
+    escalationEnabled: process.env.ESCALATION_ENABLED !== "false",
+  escalationCheckSeconds: Math.max(Number(process.env.ESCALATION_CHECK_SECONDS) || 60, 5),
+  escalationMinutes: {
+    CRITICAL: Number(process.env.ESCALATION_CRITICAL_MINUTES) || 10,
+    HIGH: Number(process.env.ESCALATION_HIGH_MINUTES) || 30,
+  },
 };

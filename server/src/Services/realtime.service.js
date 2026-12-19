@@ -36,6 +36,9 @@ export const incidentPayload = (i) => ({
   alertCount: i.alertCount,
   aiStatus: i.aiStatus,
   updatedAt: i.updatedAt,
+    alertCount: i.alertCount,
+  escalated: Boolean(i.escalatedAt),   // <- add
+  aiStatus: i.aiStatus,
 });
 
 export const alertPayload = (a, service) => ({

@@ -43,6 +43,8 @@ const incidentSchema = new mongoose.Schema(
 incidentSchema.index({ workspaceId: 1, status: 1, createdAt: -1 });
 incidentSchema.index({ workspaceId: 1, severity: 1, status: 1 });
 incidentSchema.index({ workspaceId: 1, serviceId: 1, status: 1 });
+incidentSchema.index({ workspaceId: 1, createdAt: -1 });
+incidentSchema.index({ workspaceId: 1, resolvedAt: 1 });
 
 // Race-safe dedup: only ONE active incident per workspace+service+fingerprint
 incidentSchema.index(

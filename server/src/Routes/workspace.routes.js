@@ -9,6 +9,7 @@ import serviceRoutes from "./service.routes.js";
 import integrationKeyRoutes from "./integrationKey.routes.js";
 import alertRoutes from "./alert.routes.js";
 import incidentRoutes from "./incident.routes.js";
+import analyticsRoutes from "./analytics.routes.js";
 
 
 const router = Router();
@@ -34,6 +35,7 @@ router.use("/:workspaceId/integration-keys", workspaceAccess, integrationKeyRout
 
 router.use("/:workspaceId/alerts", workspaceAccess, alertRoutes);
 router.use("/:workspaceId/incidents", workspaceAccess, incidentRoutes);
+router.use("/:workspaceId/analytics", workspaceAccess, analyticsRoutes);
 
 
 // Later steps mount here, all inheriting the isolation check:
