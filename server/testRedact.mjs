@@ -1,2 +1,0 @@
-import { redact } from "./src/utils/redact.js";
-console.log(redact("login failed password=hunter2 token: abc123XYZ for bob@acme.com via mongodb+srv://admin:s3cret@cluster0.mongodb.net/db, Authorization: Bearer eyJhbGciOi.eyJzdWIiOi.SflKxwRJSM key ops_0123456789abcdef0123"));

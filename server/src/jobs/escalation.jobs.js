@@ -1,5 +1,5 @@
 import { env } from "../Config/env.js";
-import { escalateOverdueIncidents } from "../Services/escalation.service.js";
+import { escalateOverdueIncidents } from "../Services/escalation.services.js";
 
 let timer = null;
 let running = false;

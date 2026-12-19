@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { requireRole } from "../Middlewares/role.middleware.js";
 import { validate } from "../Middlewares/validate.middleware.js";
-import * as v from "../validators/task.validators.js";
-import * as c from "../controllers/task.controller.js";
+import * as v from "../Validators/task.validators.js";
+import * as c from "../Controllers/task.controller.js";
 
 const router = Router({ mergeParams: true });
 
