@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { objectId, paginationQuery } from "./common.validator.js";
+import { objectId, paginationQuery } from "./common.validators.js";
 import { SEVERITIES, ENVIRONMENTS, ALERT_STATUS } from "../utils/constants.js";
 import { SCENARIOS } from "../utils/simulationScenarios.js";
 

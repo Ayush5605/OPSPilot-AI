@@ -7,6 +7,7 @@ import { ApiError } from "../utils/ApiErrors.js";
 import { SEVERITIES } from "../utils/constants.js";
 import { redact, truncate } from "../utils/redact.js";
 import { logEvent } from "./incidentEvent.service.js";
+import { emitToWorkspace, incidentPayload } from "./realtime.service.js";
 
 const MAX_ALERTS = 10;
 const MAX_FIELD_CHARS = 500;
@@ -164,6 +165,7 @@ export const analyzeIncident = async (workspaceId, incidentId, actorId = null) =
     const exists = await Incident.exists({ _id: incidentId, workspaceId });
     throw new ApiError(exists ? 409 : 404, exists ? "Analysis already in progress" : "Incident not found");
   }
+  emitToWorkspace(workspaceId, "incident:updated", incidentPayload(claimed)); // aiStatus: PENDING
 
   try {
     const prompt = await buildContext(workspaceId, claimed);
@@ -180,6 +182,7 @@ export const analyzeIncident = async (workspaceId, incidentId, actorId = null) =
       },
       { new: true }
     );
+    emitToWorkspace(workspaceId, "incident:updated", incidentPayload(updated));
 
     await logEvent({
       workspaceId,
@@ -192,7 +195,12 @@ export const analyzeIncident = async (workspaceId, incidentId, actorId = null) =
     return updated;
   } catch (err) {
     const apiErr = mapProviderError(err);
-    await Incident.updateOne({ _id: incidentId, workspaceId }, { $set: { aiStatus: "FAILED", aiError: apiErr.message } });
+    const failed = await Incident.findOneAndUpdate(
+  { _id: incidentId, workspaceId },
+  { $set: { aiStatus: "FAILED", aiError: apiErr.message } },
+  { new: true }
+);
+if (failed) emitToWorkspace(workspaceId, "incident:updated", incidentPayload(failed));
     await logEvent({
       workspaceId,
       incidentId,

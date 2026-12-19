@@ -10,6 +10,7 @@ import { Task } from "../Models/Task.model.js";
 import { Notification } from "../Models/Notification.model.js";
 import { IntegrationKey } from "../Models/IntegrationKey.model.js";
 import { ApiError } from "../utils/ApiErrors.js";
+import { removeUserFromWorkspaceRoom, closeWorkspaceRoom } from "./realtime.service.js";
 
 const makeSlug = (name) => {
   const base = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -67,6 +68,7 @@ export const deleteWorkspace = async (workspaceId) => {
     Membership.deleteMany({ workspaceId }),
   ]);
   await Workspace.findByIdAndDelete(workspaceId);
+  closeWorkspaceRoom(workspaceId);
 };
 
 // ---------- Members ----------
@@ -129,5 +131,6 @@ export const removeMember = async (workspaceId, actorMembership, actorUserId, ta
     }
   }
   await target.deleteOne();
+  removeUserFromWorkspaceRoom(targetUserId, workspaceId);
   // TODO later: unassign their open incidents/tasks
 };

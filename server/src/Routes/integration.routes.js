@@ -2,7 +2,7 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { integrationAuth } from "../Middlewares/integration.middleware.js";
 import { validate } from "../Middlewares/validate.middleware.js";
-import { alertPayloadSchema } from "../Validators/alert.validator.js";
+import { alertPayloadSchema } from "../Validators/alert.validators.js";
 import { ingest } from "../Controllers/alert.controller.js";
 
 const router = Router();

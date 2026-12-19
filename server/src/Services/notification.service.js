@@ -1,6 +1,8 @@
 import { Notification } from "../Models/Notification.model.js";
 import { Membership } from "../Models/Membership.model.js";
 import { ApiError } from "../utils/ApiErrors.js";
+import { emitToUser, notificationPayload } from "./realtime.service.js";
+
 
 /**
  * Create one notification per unique user. Never throws: a failed
@@ -13,7 +15,7 @@ export const createNotifications = async (workspaceId, userIds, { incidentId = n
     const docs = await Notification.insertMany(
       unique.map((userId) => ({ workspaceId, userId, incidentId, title, message, type }))
     );
-    // Step 9: emit "notification:new" to the user:<userId> room for each doc here
+    docs.forEach((d) => emitToUser(d.userId, "notification:new", notificationPayload(d)));
     return docs;
   } catch (err) {
     console.error("Notification creation failed:", err.message);

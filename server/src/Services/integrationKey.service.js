@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { IntegrationKey } from "../Models/IntegrationKey.model.js";
-import { ApiError } from "../utils/ApiError.js";
+import { ApiError } from "../utils/ApiErrors.js";
 
 export const hashKey = (key) => crypto.createHash("sha256").update(key).digest("hex");
 

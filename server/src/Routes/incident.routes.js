@@ -1,11 +1,13 @@
 import { Router } from "express";
 import { requireRole } from "../Middlewares/role.middleware.js";
 import { validate } from "../Middlewares/validate.middleware.js";
-import * as v from "../Validators/incident.validator.js";
+import * as v from "../Validators/incident.validators.js";
 import * as c from "../Controllers/incident.controller.js";
 import * as taskValidator from "../Validators/task.validators.js";
 import * as taskController from "../Controllers/task.controller.js";
 import rateLimit from "express-rate-limit";
+
+const router = Router({ mergeParams: true });
 
 // Protects the Groq quota: 10 analyses per minute per user
 const analyzeLimiter = rateLimit({
@@ -17,7 +19,7 @@ const analyzeLimiter = rateLimit({
 
 router.post("/:incidentId/analyze", requireRole("ENGINEER"), analyzeLimiter, validate(v.incidentIdSchema), c.analyze);
 
-const router = Router({ mergeParams: true });
+
 
 router.get("/", validate(v.listIncidentsSchema), c.list);
 router.get("/:incidentId", validate(v.incidentIdSchema), c.getOne);

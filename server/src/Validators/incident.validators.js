@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { objectId, paginationQuery } from "./common.validator.js";
+import { objectId, paginationQuery } from "./common.validators.js";
 import { SEVERITIES, INCIDENT_STATUS } from "../utils/constants.js";
 
 const params = z.object({ workspaceId: objectId, incidentId: objectId });

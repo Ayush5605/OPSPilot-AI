@@ -8,6 +8,7 @@ import { INCIDENT_TRANSITIONS, ROLE_RANK } from "../utils/constants.js";
 import { logEvent } from "./incidentEvent.service.js";
 import { syncServiceStatus } from "./serviceHealth.service.js";
 import { createNotifications } from "./notification.service.js";
+import { emitToWorkspace, incidentPayload } from "./realtime.service.js";
 
 const populateRefs = [
   { path: "serviceId", select: "name environment status" },
@@ -108,6 +109,9 @@ export const transitionIncident = async (workspaceId, incidentId, toStatus, acto
     metadata: { from, to: toStatus },
   });
   await syncServiceStatus(workspaceId, updated.serviceId);
+  const payload = incidentPayload(updated);
+emitToWorkspace(workspaceId, "incident:updated", payload);
+if (toStatus === "RESOLVED") emitToWorkspace(workspaceId, "incident:resolved", payload);
   return updated;
 };
 
@@ -178,7 +182,10 @@ export const assignIncident = async (workspaceId, incidentId, actorId, userId) =
     });
   }
 
-  return Incident.findById(incidentId).populate(populateRefs);
+  const populated = await Incident.findById(incidentId).populate(populateRefs);
+  emitToWorkspace(workspaceId, "incident:assigned", incidentPayload(populated));
+  emitToWorkspace(workspaceId, "incident:updated", incidentPayload(populated));
+  return populated;
 };
 
 export const listEvents = async (workspaceId, incidentId) => {

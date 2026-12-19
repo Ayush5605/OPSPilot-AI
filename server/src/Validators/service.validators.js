@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { objectId } from "./common.validator.js";
+import { objectId } from "./common.validators.js";
 import { ENVIRONMENTS, SERVICE_STATUS } from "../utils/constants.js";
 
 const fields = {

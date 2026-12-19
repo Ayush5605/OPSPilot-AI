@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { Alert } from "../Models/Alert.model.js";
 import { Incident } from "../Models/Incident.model.js";
 import { Service } from "../Models/Service.model.js";
-import { ApiError } from "../utils/ApiError.js";
+import { ApiError } from "../utils/ApiErrors.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
 import { buildFingerprint, normalizeText } from "../utils/fingerprint.js";
 import { SCENARIOS } from "../utils/simulationScenarios.js";
@@ -10,6 +10,8 @@ import { logEvent } from "./incidentEvent.service.js";
 import { syncServiceStatus } from "./serviceHealth.service.js";
 import { createNotifications, incidentRecipients } from "./notification.service.js";
 import { triggerAnalysisAsync } from "./ai.service.js";
+import { emitToWorkspace, alertPayload, incidentPayload } from "./realtime.service.js";
+
 
 
 
@@ -89,7 +91,7 @@ export const processAlert = async (workspaceId, service, input, { rawPayload } =
     }
   }
 
-  // 3. Link back, timeline, service health
+    // 3. Link back, timeline, service health
   await Alert.updateOne({ _id: alert._id }, { incidentId: incident._id, status: "PROCESSED" });
   alert.incidentId = incident._id;
   alert.status = "PROCESSED";
@@ -104,20 +106,23 @@ export const processAlert = async (workspaceId, service, input, { rawPayload } =
     metadata: { alertId: alert._id, source: input.source, severity: input.severity },
   });
   await syncServiceStatus(workspaceId, service._id);
-  // ...inside processAlert, after syncServiceStatus(...):
-if (isNewIncident) {
-  const recipients = await incidentRecipients(workspaceId, service);
-  await createNotifications(workspaceId, recipients, {
-    incidentId: incident._id,
-    title: `New ${incident.severity} incident: ${incident.title}`,
-    message: `${service.name} (${service.environment})`,
-    type: "INCIDENT_NEW",
-  });
-  
-triggerAnalysisAsync(workspaceId, incident._id); // not awaited on purpose
-}
 
-  // Later steps hook in here: notifications + Socket.IO (step 7/9), async AI analysis (step 8)
+  if (isNewIncident) {
+    const recipients = await incidentRecipients(workspaceId, service);
+    await createNotifications(workspaceId, recipients, {
+      incidentId: incident._id,
+      title: `New ${incident.severity} incident: ${incident.title}`,
+      message: `${service.name} (${service.environment})`,
+      type: "INCIDENT_NEW",
+    });
+  }
+
+  // Live updates, only after every DB write above has succeeded
+  emitToWorkspace(workspaceId, "alert:new", alertPayload(alert, service));
+  emitToWorkspace(workspaceId, isNewIncident ? "incident:new" : "incident:updated", incidentPayload(incident));
+
+  // Started last so incident:new always reaches clients before the AI's PENDING/COMPLETED updates
+  if (isNewIncident) triggerAnalysisAsync(workspaceId, incident._id); // not awaited on purpose
 
   return { alert, incident, isNewIncident };
 };
