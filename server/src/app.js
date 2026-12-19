@@ -7,6 +7,7 @@ import rateLimit from "express-rate-limit";
 import { env } from "./Config/env.js";
 import { notFound, errorHandler } from "./Middlewares/error.middleware.js";
 import authRoutes from "./Routes/auth.routes.js";
+import workspaceRoutes from "./Routes/workspace.routes.js";
 
 const app = express();
 
@@ -21,6 +22,8 @@ app.get("/health", (req, res) => res.json({ success: true, status: "ok" }));
 
 app.use("/api/v1/auth", authRoutes);  
 
+
+app.use("/api/v1/workspaces", workspaceRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

@@ -21,3 +21,4 @@ export const INCIDENT_TRANSITIONS = {
   RESOLVED: ["CLOSED", "INVESTIGATING"], // reopen allowed
   CLOSED: [],
 };
+export const ROLE_RANK = { VIEWER: 1, ENGINEER: 2, ADMIN: 3, OWNER: 4 };

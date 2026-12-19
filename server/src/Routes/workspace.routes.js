@@ -1,0 +1,29 @@
+import { Router } from "express";
+import { authenticate } from "../Middlewares/auth.middleware.js";
+import { workspaceAccess } from "../Middlewares/workspace.middleware.js";
+import { requireRole } from "../Middlewares/role.middleware.js";
+import { validate } from "../Middlewares/validate.middleware.js";
+import * as v from "../Validators/workspace.validator.js";
+import * as c from "../Controllers/workspace.controller.js";
+
+const router = Router();
+
+router.use(authenticate); // everything below requires login
+
+router.post("/", validate(v.createWorkspaceSchema), c.create);
+router.get("/", c.list);
+
+// Everything with :workspaceId goes through membership check
+router.get("/:workspaceId", workspaceAccess, c.getOne);
+router.patch("/:workspaceId", workspaceAccess, requireRole("ADMIN"), validate(v.updateWorkspaceSchema), c.update);
+router.delete("/:workspaceId", workspaceAccess, requireRole("OWNER"), c.remove);
+
+router.get("/:workspaceId/members", workspaceAccess, c.members);
+router.post("/:workspaceId/members", workspaceAccess, requireRole("ADMIN"), validate(v.addMemberSchema), c.addMember);
+router.patch("/:workspaceId/members/:userId", workspaceAccess, requireRole("ADMIN"), validate(v.updateMemberRoleSchema), c.updateMemberRole);
+router.delete("/:workspaceId/members/:userId", workspaceAccess, c.removeMember); // self-leave allowed; service enforces rest
+
+// Later steps mount here, all inheriting the isolation check:
+// router.use("/:workspaceId/services", workspaceAccess, serviceRoutes);  // Router({ mergeParams: true })
+
+export default router;
